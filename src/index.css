@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #0a0e17;
+  --color-ink-900: #0f1420;
+  --color-ink-800: #151b2b;
+  --color-ink-700: #1e2740;
+  --color-ink-600: #2b3757;
+
+  --color-mist-100: #f4f7fb;
+  --color-mist-200: #dbe4f0;
+  --color-mist-300: #b7c6dd;
+
+  --color-signal-500: #3ddc97;
+  --color-signal-600: #1fb87d;
+
+  --color-alert-500: #ffb02e;
+  --color-alert-600: #e0921a;
+
+  --color-danger-500: #ff5c72;
+
+  --color-brand-400: #7ea8ff;
+  --color-brand-500: #4d7dff;
+  --color-brand-600: #325ee0;
+
+  --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink-950);
+  color: var(--color-mist-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* Visible focus ring for keyboard users, everywhere */
+:focus-visible {
+  outline: 3px solid var(--color-brand-400);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.vehicle-marker {
+  offset-path: var(--route-path);
+  animation: travel 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot,
+  .vehicle-marker {
+    animation: none;
+  }
+}
