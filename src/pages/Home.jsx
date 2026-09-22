@@ -381,6 +381,7 @@ export default function Home() {
       </section>
 
       <section className="area-map" aria-labelledby="map-heading">
+        <div className="map-sticky">
         <h2 id="map-heading" className="mb-3 text-base font-semibold text-mist-200">
           {destination ? t('map.routePreviewTo', { place: destination.label.split(',')[0] }) : t('map.yourArea')}
         </h2>
@@ -409,6 +410,7 @@ export default function Home() {
             </a>
           </div>
         )}
+        </div>
       </section>
 
       <section className="area-explore" aria-labelledby="explore-heading">

@@ -280,6 +280,10 @@ input {
   }
   .home-grid .area-map {
     grid-area: map;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .home-grid .map-sticky {
     position: sticky;
     top: 2rem;
   }
