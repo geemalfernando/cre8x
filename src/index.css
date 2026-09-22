@@ -1,6 +1,60 @@
 @import "tailwindcss";
 
+/* Light is the default theme (no data-theme attribute needed), so a fresh
+   load never flashes the wrong theme before React's effect runs. Dark is
+   the opt-in override below. */
 @theme {
+  --color-ink-950: #eef1f7;
+  --color-ink-900: #f5f7fb;
+  --color-ink-800: #ffffff;
+  --color-ink-700: #e3e8f2;
+  --color-ink-600: #cfd8e8;
+
+  --color-mist-100: #10131c;
+  --color-mist-200: #333a4d;
+  --color-mist-300: #667085;
+
+  --color-signal-500: #14996a;
+  --color-signal-600: #0f8a4c;
+
+  --color-alert-500: #b45309;
+  --color-alert-600: #92400e;
+
+  --color-danger-500: #dc2626;
+
+  --color-brand-400: #3b5fe0;
+  --color-brand-500: #4d7dff;
+  --color-brand-600: #2f56c9;
+
+  /* Fixed accents, unchanged by theme — only ever used inside saturated
+     fills (mode chips, logo, CTAs, splash) alongside white text, never as
+     text-on-page color, so they don't need a light-mode contrast pass.
+     Each transport mode gets its own hue so the app reads as colorful
+     and legible at a glance, not one gradient repeated everywhere. */
+  --color-violet-400: #a78bfa;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
+
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+
+  --color-pink-400: #f472b6;
+  --color-pink-500: #ec4899;
+  --color-pink-600: #db2777;
+
+  --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Dark theme: overrides the same semantic tokens (ink, mist, brand, etc.)
+   so every component using those utility classes re-themes for free. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
   --color-ink-950: #0a0e17;
   --color-ink-900: #0f1420;
   --color-ink-800: #151b2b;
@@ -22,12 +76,6 @@
   --color-brand-400: #7ea8ff;
   --color-brand-500: #4d7dff;
   --color-brand-600: #325ee0;
-
-  --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
-}
-
-:root {
-  color-scheme: dark;
 }
 
 html,
@@ -42,6 +90,18 @@ body {
   color: var(--color-mist-100);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Dark mode only: a faint, fixed aurora glow behind everything for depth —
+   subtle enough to never compete with content, skipped entirely in light
+   mode where a glow would just look like a smudge on a white page. */
+:root[data-theme='dark'] body {
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(77, 125, 255, 0.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 10%, rgba(139, 92, 246, 0.12), transparent 60%),
+    var(--color-ink-950);
+  background-attachment: fixed;
 }
 
 * {
@@ -94,5 +154,139 @@ input {
   .pulse-dot,
   .vehicle-marker {
     animation: none;
+  }
+}
+
+/* Draws the eye to the "Use your voice" call-to-action on Home without
+   being a distraction — a slow, gentle glow, not a flashing badge. */
+@keyframes voice-cta-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(77, 125, 255, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(77, 125, 255, 0);
+  }
+}
+
+.voice-cta-highlight {
+  animation: voice-cta-glow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-cta-highlight {
+    animation: none;
+  }
+}
+
+/* Splash entrance — logo pops in with a slight overshoot and a glow,
+   then the wordmark and tagline settle in behind it. Fixed dark backdrop
+   (see SplashScreen.jsx) means these colors don't need a light-mode pass. */
+@keyframes splash-logo-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes splash-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-glow-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.45));
+  }
+  50% {
+    filter: drop-shadow(0 0 32px rgba(77, 125, 255, 0.6));
+  }
+}
+
+.splash-logo {
+  animation:
+    splash-logo-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    splash-glow-pulse 2.4s ease-in-out 700ms infinite;
+}
+
+.splash-wordmark {
+  animation: splash-fade-up 600ms ease-out 420ms both;
+}
+
+.splash-tagline {
+  animation: splash-fade-up 600ms ease-out 680ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-wordmark,
+  .splash-tagline {
+    animation: none;
+  }
+}
+
+/* Home page layout: single column on mobile (DOM order = visual order);
+   a two-column grid on wider viewports with the map pinned to its own
+   column so it stays visible while the left column scrolls. */
+.home-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+    grid-template-areas:
+      'header header'
+      'search map'
+      'modes map'
+      'explore map'
+      'trips map'
+      'cta map'
+      'guide guide';
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .home-grid .area-guide {
+    grid-area: guide;
+  }
+  .home-grid .area-header {
+    grid-area: header;
+  }
+  .home-grid .area-search {
+    grid-area: search;
+  }
+  .home-grid .area-modes {
+    grid-area: modes;
+  }
+  .home-grid .area-explore {
+    grid-area: explore;
+  }
+  .home-grid .area-map {
+    grid-area: map;
+    position: sticky;
+    top: 2rem;
+  }
+  .home-grid .area-trips {
+    grid-area: trips;
+  }
+  .home-grid .area-cta {
+    grid-area: cta;
   }
 }
