@@ -1,17 +1,19 @@
-import { Bus, Plane, Car, ArrowRightLeft } from 'lucide-react'
+import { Bus, Plane, Car, ArrowRightLeft, TrainFront } from 'lucide-react'
 
 const ICONS = {
   bus: Bus,
   air: Plane,
   road: Car,
+  train: TrainFront,
   transfer: ArrowRightLeft,
 }
 
 const COLORS = {
   bus: 'bg-brand-500/20 text-brand-400',
-  air: 'bg-signal-500/20 text-signal-500',
+  air: 'bg-teal-500/20 text-teal-400',
   road: 'bg-alert-500/20 text-alert-500',
-  transfer: 'bg-mist-300/15 text-mist-200',
+  train: 'bg-pink-500/20 text-pink-400',
+  transfer: 'bg-violet-500/20 text-violet-400',
 }
 
 export default function ModeIcon({ mode, size = 22 }) {
