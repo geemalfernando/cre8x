@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "functions": {
+    "api/nomi-assistant.js": {
+      "maxDuration": 30
+    },
+    "api/nearby-transit.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/journey/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tracking/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
